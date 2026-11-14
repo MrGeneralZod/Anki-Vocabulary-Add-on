@@ -2,9 +2,8 @@
 <setting id="static_keys"></setting>
 <setting id="random_keys"></setting>
 <data id="correctAnswer">Remember</data>
-<data id="choices">Forgot</data>
 
-<div class="card-content front reverse-card" theme="MemRise" mode="mchoice">
+<div class="card-content front reverse-card" theme="MemRise" mode="recall">
 
 	<div class="overhead">
 	</div>
@@ -20,10 +19,7 @@
 		{{/Examples}}
 	</div>
 
-	<div class="mem-typing">
-		<label>Answer</label>
-		<input id="typeans" type="text" inputmode="text" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false">
-	</div>
+	<p class="reverse-hint">Enter / Space — Show answer</p>
 
 	<timer class="off"></timer>
 
@@ -347,66 +343,34 @@ choices = document.getElementById('choices')?.innerHTML.split('|').map(ansCleanU
 </script>
 
 <script>
-//keyboard navigation
-tabSelected = null;
-document.onkeyup = function (e) {
-	var ev = window.event || e;
-	
-	if (ev.key === 'Tab') {
-		tabSelected = document.activeElement;
-	}
+// Reverse cards require an explicit rating after the answer is revealed.
+// Anki reuses the webview, so replace listeners on every render.
+document.onkeydown = null;
+document.onkeyup = null;
+if (window.reverseCardKeyHandler) {
+  document.removeEventListener('keydown', window.reverseCardKeyHandler, true);
+  document.removeEventListener('keyup', window.reverseCardKeyHandler, true);
 }
+window.reverseCardKeyHandler = function (event) {
+  if (!document.querySelector('.reverse-card')) return;
+  if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+  const reveal = event.key === 'Enter' || event.code === 'Space';
+  const rate = !isFrontSide && /^[1-4]$/.test(event.key);
+  if (!reveal && !rate) return;
 
-document.onkeydown = function (e) {
-	if (window.ongcd) {console.log("on cd");return;}
-	var ev = window.event || e;
-
-	if (ev.key === 'Enter' && (tabSelected !== document.activeElement || tabSelected?.id === 'typeans')) {
-		//last action was NOT selecting element with Tab -> Enter=flip (prevent audio activation)
-		if (document.activeElement.matches('a.replay-button.soundLink')) {
-			document.activeElement.blur();
-		}
-		if (!isFrontSide) {
-			if (flipBtn && flipBtn.onclick) {
-				flipBtn.onclick();
-			}
-		} else {
-			flipToBack();
-		}
-	}
-
-	if (!isFrontSide && ev.code === 'Space') {
-		if (wrap.classList.contains("backside")) {
-			return;
-		}
-		e.preventDefault();
-		MemFlip(true);
-	}
-
-	if (isFrontSide && "1234567890".includes(ev.key) && (Qmode === "mchoice" || Qmode === "tapping")) {
-		if (cardContF && !cardContF.classList.contains("nkeys")) {
-			cardContF.classList.add("nkeys");
-		} else {
-			let numkey = parseInt(ev.key);
-			if (numkey == 0) {numkey = 10};
-			if (numkey <= keyboardButtons.length) {
-				if (Qmode === "mchoice" || !keyboardButtons[numkey - 1].classList.contains("pressed")) {
-					keyboardButtons[numkey - 1].onclick();
-				} else {
-					untapKey(numkey);
-				}
-			}
-		}
-	}
-
-	if (!isFrontSide && "1234".includes(ev.key)) {
-		if (platform === "desk") {
-			pycmd('ease' + ev.key);
-		} else if (platform === "ankiweb") {
-			awRate(ev.key);
-		}
-	}
-}
+  // Allow deliberate keyboard activation of focused buttons and links.
+  if (reveal && !event.repeat && !isFrontSide && document.activeElement?.matches('.reverse-rating button, .explain-btn, a.replay-button')) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.type !== 'keydown' || event.repeat || window.ongcd) return;
+  if (reveal) {
+    if (isFrontSide) flipToBack();
+  } else {
+    rateReverseCard(Number(event.key));
+  }
+};
+document.addEventListener('keydown', window.reverseCardKeyHandler, true);
+document.addEventListener('keyup', window.reverseCardKeyHandler, true);
 </script>
 
 <script>
@@ -700,22 +664,5 @@ if (path.getAttribute('d')) return;
   };
   const cls = known[slug] ? slug : 'other';
   el.innerHTML = '<span class="pos-front-tag pos-front-' + cls + '">' + label + '</span>';
-})();
-</script>
-<script>
-(function () {
-  if (!document.querySelector('.reverse-card')) return;
-  const kb = document.getElementById('scr-keyboard');
-  if (!kb) return;
-  const buttons = [...kb.querySelectorAll('.membtn')];
-  const forgot = buttons.find((b) => b.innerHTML === 'Forgot');
-  const remember = buttons.find((b) => b.innerHTML === 'Remember');
-  if (!forgot || !remember) return;
-  remember.classList.add('reverse-btn-remember');
-  forgot.classList.add('reverse-btn-forgot');
-  kb.appendChild(remember);
-  kb.appendChild(forgot);
-  // Keep evaluation side in the same order (back rebuilds from this key).
-  sessionStorage.setItem('card-keyboard', 'Remember|Forgot');
 })();
 </script>

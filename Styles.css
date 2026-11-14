@@ -2058,36 +2058,51 @@ body:is(.nightMode, .night_mode) .note-tag {
   margin: 0.25rem 0;
 }
 
-.card-content.front.reverse-card[mode="mchoice"] #scr-keyboard {
-  margin-top: 1.25rem;
+.reverse-hint {
+  text-align: center;
+  opacity: 0.7;
+}
+
+.reverse-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem auto;
   max-width: 28rem;
-  margin-left: auto;
-  margin-right: auto;
 }
 
-.card-content.front.reverse-card[mode="mchoice"] #scr-keyboard > .membtn {
+.reverse-rating > button {
+  flex: 1 1 10rem;
   min-height: 3.25rem;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 0.5rem;
 }
 
-.card-content.front.reverse-card #scr-keyboard > .membtn.reverse-btn-remember {
+.reverse-rating > button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.reverse-rating > .reverse-btn-remember {
   background: #dcfce7;
   border: 2px solid #16a34a;
   color: #166534;
 }
 
-.card-content.front.reverse-card #scr-keyboard > .membtn.reverse-btn-forgot {
+.reverse-rating > .reverse-btn-forgot {
   background: #fee2e2;
   border: 2px solid #dc2626;
   color: #991b1b;
 }
 
-body:is(.nightMode, .night_mode) .card-content.front.reverse-card #scr-keyboard > .membtn.reverse-btn-remember {
+body:is(.nightMode, .night_mode) .reverse-rating > .reverse-btn-remember {
   background: #14532d;
   border-color: #22c55e;
   color: #bbf7d0;
 }
 
-body:is(.nightMode, .night_mode) .card-content.front.reverse-card #scr-keyboard > .membtn.reverse-btn-forgot {
+body:is(.nightMode, .night_mode) .reverse-rating > .reverse-btn-forgot {
   background: #7f1d1d;
   border-color: #f87171;
   color: #fecaca;
