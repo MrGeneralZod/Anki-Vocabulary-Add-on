@@ -1,0 +1,281 @@
+<hr id="answer" class="sys">
+<div id="backwrap" class="backside">
+	{{FrontSide}}
+	<div class="card-content back reverse-answer">
+
+
+		<div class="mem-field">
+			<label>Learnable</label>
+			<h2>
+				{{Learnable}}
+				{{#Part of speech}}<span class="pos-tag">{{Part of speech}}</span>{{/Part of speech}}
+				{{#CEFR}}<span class="cefr-field">{{CEFR}}</span>{{/CEFR}}
+			</h2>
+
+      {{#IPA}}
+	    <div class="ipa">{{IPA}}</div>
+	    {{/IPA}}
+
+		</div>
+
+		<div class="mem-field no-alts">
+			<label>Definition</label>
+			<h3>{{Definition}}</h3>
+		</div>
+
+    <div class="reverse-rating" aria-label="Rate your recall">
+      <button type="button" class="membtn reverse-btn-remember" data-ease="3">Remember <span>(3)</span></button>
+      <button type="button" class="membtn reverse-btn-forgot" data-ease="1">Forgot <span>(1)</span></button>
+    </div>
+
+		{{^Explanation}}
+		<div class="mem-field no-alts explanation-block explanation-generate">
+			<button id="generate-explain-btn" type="button" class="explain-btn">Generate explanation</button>
+			<div id="generate-explain-loader" class="explain-loader" hidden aria-live="polite">
+				<span class="explain-loader-spinner"></span>
+				<span>Generating explanation…</span>
+			</div>
+		</div>
+		{{/Explanation}}
+
+		{{#Explanation}}
+		<div class="mem-field no-alts explanation-block">
+			<button id="explain-btn" type="button" class="explain-btn" aria-expanded="false">Explain</button>
+			<div id="explanation-panel" class="explanation-panel" hidden>
+				<label>Explanation</label>
+				<h4>{{Explanation}}</h4>
+			</div>
+		</div>
+		{{/Explanation}}
+
+		<div class="sep"></div>
+
+		{{#Image}}
+			<div class="mem-field no-alts">
+				<label>Extra</label>
+				<h4>{{Image}}</h4>      
+			</div>
+		{{/Image}}
+		{{#Examples}}
+			<div class="mem-field no-alts">
+				<label>Extra 2</label>
+				<h4>{{Examples}}</h4>
+			</div>
+		{{/Examples}}
+		{{#Synonyms}}
+			<div class="mem-field no-alts">
+				<label>Synonyms🔗</label>
+				<h4>{{Synonyms}}</h4>
+			</div>
+		{{/Synonyms}}
+    {{#Opposites}}
+			<div class="mem-field no-alts">
+				<label>Opposites🔺🔻</label>
+				<h4>{{Opposites}}</h4>
+			</div>
+		{{/Opposites}}
+		{{#Audio}}
+			<div class="mem-field no-alts">
+				<label>Audio</label>
+				<h4>{{Audio}}</h4>
+			</div>
+		{{/Audio}}
+
+		{{#Tags}}
+			<div class="sep"></div>
+			<div class="mem-field no-alts note-tags-field">
+				<label>Tags</label>
+				<div class="note-tags">{{Tags}}</div>
+			</div>
+		{{/Tags}}
+
+	</div>	
+</div>
+
+
+
+
+<!-- -------------------⚙️ user prior scripts ⚙️------------------ -->
+<script>
+  //place your scripts here
+
+
+</script>
+
+<!-- ---------------------  template scripts  --------------------- -->
+<!--
+This section (up until the line containing "End of code by Eltaurus") is part of the Anki Card Type template.
+Source: github.com/Eltaurus-Lt/Anki-Card-Templates
+
+Copyright (C) 2023-2025 Eltaurus
+Contact: 
+    Email: Eltaurus@inbox.lt
+    GitHub: github.com/Eltaurus-Lt
+    Anki Forums: forums.ankiweb.net/u/Eltaurus
+
+This template is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This template is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this template. If not, see <http://www.gnu.org/licenses/>.
+
+You are free to use this template to create your own Anki cards and decks, modify the code, and openly share the derivative works, provided that this copyright notice and similar notices in other parts remain intact (as covered by section 7b of the GPLv3 license). 
+Clarification: The copyright in this notice applies only to the above-stated section of the code. In particular, it does not extend to data contained within fields of Anki cards or any media files included in Anki decks created using this template. It also does not cover any scripts or HTML code that may be added to this HTML file (Back Template screen) by creators of derivative cards/templates. Creators are encouraged to add their own copyright statements alongside their code in a similar fashion.
+-->
+
+<script>
+// No answer comparison or automatic rating: recall is assessed by the user.
+putOnCD();
+reverseRatingSubmitted = false;
+function rateReverseCard(ease) {
+  if (isFrontSide || reverseRatingSubmitted || ![1, 2, 3, 4].includes(ease)) return;
+  if (platform === 'desk') {
+    reverseRatingSubmitted = true;
+    pycmd('ease' + ease);
+  } else if (platform === 'android') {
+    reverseRatingSubmitted = true;
+    window['buttonAnswerEase' + ease]();
+  } else if (platform === 'ankiweb') {
+    reverseRatingSubmitted = true;
+    awRate(ease);
+  }
+}
+document.querySelectorAll('.reverse-rating button').forEach(button => {
+  button.addEventListener('click', () => rateReverseCard(Number(button.dataset.ease)));
+});
+</script>
+
+<script>
+//embedding backside audio buttons (android)
+embeddedAudiosBack = [...document.querySelectorAll('audio:not(.off)')];
+embeddedAudiosBack.forEach((audioL, i) => {
+  const replayButtonHTML = `
+    <a class="replay-button soundLink embedded" onclick="replayEmbedded(${i + embeddedAudios.length}, this)" href="../#">
+      <svg class="playImage" viewBox="0 0 64 64" version="1.1">
+        <circle cx="32" cy="32"></circle>
+        <path></path>
+      </svg>
+    </a>
+  `;
+  
+  const tempL = document.createElement('div');
+  tempL.innerHTML = replayButtonHTML.trim();
+  
+  audioL.parentNode.insertBefore(tempL.firstChild, audioL.nextSibling);
+
+  //move audio tag outside
+  cardContF.appendChild(audioL);
+  audioL.classList.add('off');
+});
+embeddedAudios = embeddedAudios.concat(embeddedAudiosBack);
+
+</script>
+<script>
+//Audio buttons animation
+document.querySelectorAll('.card-content.back a.replay-button').forEach((a) => {
+	if (a.classList.contains("embedded")) return;
+	a.addEventListener("click", ()=>audioAnimation(a));
+});
+</script>
+
+<!-- End of code by Eltaurus -->
+
+<!-- -------------------⚙️ user posterior scripts ⚙️------------------ -->
+<script>
+(function () {
+  var btn = document.getElementById('generate-explain-btn');
+  if (!btn) return;
+  if (typeof platform !== 'undefined' && platform !== 'desk') {
+    btn.style.display = 'none';
+    return;
+  }
+
+  btn.addEventListener('click', function (event) {
+    event.preventDefault();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var loader = document.getElementById('generate-explain-loader');
+    if (loader) loader.hidden = false;
+    pycmd('vocabEnrich:generateExplanation');
+  });
+})();
+
+(function () {
+  var panel = document.getElementById('explanation-panel');
+  var btn = document.getElementById('explain-btn');
+  if (!panel) return;
+
+  function revealExplanation() {
+    panel.hidden = false;
+    if (btn) {
+      btn.textContent = 'Hide explanation';
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function hideExplanation() {
+    panel.hidden = true;
+    if (btn) {
+      btn.textContent = 'Explain';
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function toggleExplanation() {
+    if (panel.hidden) {
+      revealExplanation();
+    } else {
+      hideExplanation();
+    }
+  }
+
+  function whenBacksideVisible(callback) {
+    var backwrap = document.getElementById('backwrap');
+    if (!backwrap) return;
+    if (backwrap.classList.contains('backside')) {
+      callback();
+      return;
+    }
+    var observer = new MutationObserver(function () {
+      if (backwrap.classList.contains('backside')) {
+        observer.disconnect();
+        callback();
+      }
+    });
+    observer.observe(backwrap, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (btn) {
+    btn.addEventListener('click', function (event) {
+      event.preventDefault();
+      toggleExplanation();
+    });
+  }
+
+  if (sessionStorage.getItem('showExplanation') === '1') {
+    sessionStorage.removeItem('showExplanation');
+    whenBacksideVisible(revealExplanation);
+  }
+})();
+
+(function () {
+  const el = document.querySelector('.cefr-field');
+  if (!el || el.querySelector('.cefr-tag')) return;
+  const level = (el.textContent || '').trim().toUpperCase();
+  if (!/^(A1|A2|B1|B2|C1|C2)$/.test(level)) return;
+  el.innerHTML = '<span class="cefr-tag cefr-' + level.toLowerCase() + '">' + level + '</span>';
+})();
+
+(function () {
+  const el = document.querySelector('.card-content.back .note-tags');
+  if (!el || el.querySelector('.note-tag')) return;
+  const raw = (el.textContent || '').trim();
+  if (!raw) return;
+  const tags = raw.split(/\s+/).filter(Boolean);
+  if (!tags.length) return;
+  el.innerHTML = tags.map(function (tag) {
+    const safe = typeof htmlEscape === 'function' ? htmlEscape(tag) : tag;
+    return '<span class="note-tag">' + safe + '</span>';
+  }).join('');
+})();
+</script>
